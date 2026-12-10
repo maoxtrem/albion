@@ -1,0 +1,18 @@
+export const $ = (selector, root = document) => root.querySelector(selector);
+export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+export const escapeCsv = value => `"${String(value ?? '').replaceAll('"','""')}"`;
+export const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
+export const formatSilver = (value, compact = false) => { const number = Number(value) || 0; return compact && Math.abs(number) >= 1e6 ? `${(number/1e6).toFixed(1)}M` : compact && Math.abs(number) >= 1e3 ? `${(number/1e3).toFixed(1)}K` : new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(number); };
+export const formatGold = value => new Intl.NumberFormat('es-CO',{maximumFractionDigits:2}).format(Number(value) || 0);
+export const formatPercent = value => `${Number(value || 0).toFixed(1)}%`;
+export const formatDate = value => { if (!value) return 'Sin datos'; const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Sin datos' : new Intl.DateTimeFormat('es-CO',{dateStyle:'short',timeStyle:'short'}).format(date); };
+export const ageMinutes = value => { const time = new Date(value).getTime(); return !Number.isFinite(time) ? Infinity : Math.max(0, (Date.now() - time) / 60000); };
+export const ageLabel = value => { const minutes = ageMinutes(value); if (!Number.isFinite(minutes)) return 'Sin fecha'; if (minutes < 1) return 'ahora'; if (minutes < 60) return `${Math.round(minutes)} min`; if (minutes < 1440) return `${Math.round(minutes/60)} h`; return `${Math.floor(minutes/1440)} d`; };
+export const validPrice = value => Number.isFinite(Number(value)) && Number(value) > 0;
+export const validQuoteDate = value => { if (!value || String(value).startsWith('0001-01-01')) return false; return !Number.isNaN(new Date(value).getTime()); };
+export const priceDate = (row, side) => side === 'buy' ? row.sell_price_min_date : row.buy_price_max_date;
+export const quoteAge = (row, side) => ageMinutes(priceDate(row, side));
+export const debounce = (fn, delay = 250) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; };
+export const download = (name, content, type = 'application/json') => { const blob = new Blob([content], {type}); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+export const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
+export const uniqueBy = (items, keyFn) => [...new Map(items.map(item => [keyFn(item), item])).values()];
